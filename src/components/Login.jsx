@@ -350,6 +350,56 @@ const Login = ({ onLogin }) => {
                 }}>
                     Demo mode lets you explore all features instantly
                 </p>
+
+                {/* Sign Up Section */}
+                <div style={{
+                    marginTop: '1.5rem',
+                    paddingTop: '1.5rem',
+                    borderTop: '1px solid rgba(255, 255, 255, 0.15)'
+                }}>
+                    <p style={{
+                        textAlign: 'center',
+                        color: 'rgba(255,255,255,0.7)',
+                        fontSize: '0.85rem',
+                        marginBottom: '0.75rem'
+                    }}>
+                        Don&apos;t have an account?
+                    </p>
+                    <button
+                        onClick={() => alert('Sign up functionality coming soon! For now, you can use any name and password to login.')}
+                        style={{
+                            width: '100%',
+                            padding: '0.9rem',
+                            borderRadius: '14px',
+                            border: '2px solid rgba(255, 255, 255, 0.4)',
+                            background: 'rgba(255, 255, 255, 0.05)',
+                            color: 'white',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '0.5rem',
+                            fontSize: '0.85rem',
+                            fontWeight: '600',
+                            transition: 'all 0.3s',
+                            backdropFilter: 'blur(10px)'
+                        }}
+                        onMouseEnter={e => {
+                            e.target.style.background = 'rgba(255, 255, 255, 0.15)';
+                            e.target.style.borderColor = 'rgba(255, 255, 255, 0.6)';
+                            e.target.style.transform = 'translateY(-2px)';
+                            e.target.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.2)';
+                        }}
+                        onMouseLeave={e => {
+                            e.target.style.background = 'rgba(255, 255, 255, 0.05)';
+                            e.target.style.borderColor = 'rgba(255, 255, 255, 0.4)';
+                            e.target.style.transform = 'translateY(0)';
+                            e.target.style.boxShadow = 'none';
+                        }}
+                    >
+                        ✨ Create New Account
+                    </button>
+                </div>
             </div>
 
             {/* CSS Animations */}

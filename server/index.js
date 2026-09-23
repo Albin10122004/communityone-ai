@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { testConnection, initializeDatabase, query } from './db.js';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
 dotenv.config();
 
@@ -698,6 +699,124 @@ app.put('/api/vaccination-schedule/:id/complete', async (req, res) => {
         res.json({ success: true, vaccination: result.rows[0] });
     } catch (error) {
         res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// ============== GEMINI AI CHATBOT ROUTE ==============
+const genAI = new GoogleGenerativeAI(process.env.VITE_GEMINI_API_KEY);
+
+app.post('/api/chat/gemini', async (req, res) => {
+    try {
+        const { message, userId, conversationHistory } = req.body;
+
+        if (!message) {
+            return res.status(400).json({ success: false, error: 'Message is required' });
+        }
+
+        // Initialize Gemini model
+        const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
+
+        // Build context about CommunityOne platform
+        const systemContext = `You are CommunityOne AI Assistant, a helpful chatbot for the CommunityOne platform - a unified community services platform. 
+
+CommunityOne provides the following services:
+
+1. **Blood Donation Network**
+   - Register as blood donor
+   - Request blood for emergencies
+   - Find nearby donors by blood type
+   - Blood donation camps
+   - Track donation history
+
+2. **Health & ASHA Services**
+   - Family health profiles
+   - Pregnancy tracking with risk assessment
+   - Vaccination schedules for children
+   - ASHA worker assignments
+   - AI-powered health risk prediction
+   - Voice assistant for health queries
+
+3. **Food Bank**
+   - Donate surplus food
+   - Request food assistance
+   - Track food donations
+   - Connect donors with recipients
+
+4. **Emergency Alerts**
+   - Report emergencies
+   - Real-time alert system
+   - Community safety notifications
+
+5. **Lost & Found**
+   - Report lost items
+   - Report found items
+   - AI-powered matching system
+   - Reunite items with owners
+
+6. **Road & Infrastructure**
+   - Report road issues (potholes, damage)
+   - Track repair status
+   - Accident zone heatmaps
+   - Community upvoting system
+
+7. **Civic Issues**
+   - Report civic problems
+   - Track issue resolution
+   - Government scheme applications
+   - Community engagement
+
+8. **Waste Management**
+   - Schedule waste collection
+   - Recycling information
+   - Bulk waste disposal
+
+You should:
+- Be helpful, friendly, and concise
+- Provide accurate information about these services
+- Guide users on how to use specific features
+- Answer questions about the platform
+- Be empathetic when dealing with emergencies
+- Use emojis occasionally to be friendly
+- If asked about something outside CommunityOne services, politely redirect to platform features
+
+User ID: ${userId || 'guest'}`;
+
+        // Build conversation history for context
+        let conversationText = systemContext + '\n\n';
+
+        if (conversationHistory && conversationHistory.length > 0) {
+            conversationHistory.slice(-6).forEach(msg => {
+                conversationText += `${msg.role === 'user' ? 'User' : 'Assistant'}: ${msg.content}\n`;
+            });
+        }
+
+        conversationText += `User: ${message}\nAssistant:`;
+
+        // Generate response
+        const result = await model.generateContent(conversationText);
+        const response = result.response;
+        const text = response.text();
+
+        // Log the interaction
+        await query(
+            `INSERT INTO activity_log (user_id, action, entity_type, details) 
+             VALUES ($1, $2, $3, $4)`,
+            [userId || 'guest', 'chat_message', 'gemini_chatbot', JSON.stringify({ message, response: text })]
+        );
+
+        res.json({
+            success: true,
+            response: text,
+            timestamp: new Date().toISOString()
+        });
+
+    } catch (error) {
+        console.error('Gemini chat error:', error);
+        res.status(500).json({
+            success: false,
+            error: 'Failed to generate response',
+            details: error.message
+        });
     }
 });
 

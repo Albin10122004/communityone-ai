@@ -127,6 +127,21 @@ const Dashboard = ({ user, onNavigate }) => {
 
     const displayStats = roleBasedStats[user.roleId] || roleBasedStats.member;
 
+    // Filter modules based on user role
+    const getAccessibleModules = () => {
+        const userRole = user?.role || user?.roleId || '';
+
+        // ASHA Worker only gets Health & ASHA
+        if (userRole === 'ASHA Worker' || userRole === 'asha') {
+            return modules.filter(m => m.id === 'health');
+        }
+
+        // All other roles get all modules
+        return modules;
+    };
+
+    const displayModules = getAccessibleModules();
+
     return (
         <div className="animate-fade-in">
             {/* Welcome Section */}
@@ -164,7 +179,7 @@ const Dashboard = ({ user, onNavigate }) => {
             </div>
 
             <div className="grid grid-cols-4 gap-6">
-                {modules.map((module, index) => (
+                {displayModules.map((module, index) => (
                     <div
                         key={module.id}
                         className="module-card animate-fade-in"
@@ -191,24 +206,26 @@ const Dashboard = ({ user, onNavigate }) => {
                 ))}
             </div>
 
-            {/* Quick Actions */}
-            <div className="mt-8">
-                <h3 style={{ fontSize: '1.5rem', marginBottom: '1.5rem' }}>Quick Actions</h3>
-                <div className="grid grid-cols-4 gap-4">
-                    <button className="btn btn-primary" onClick={() => onNavigate('safety')}>
-                        🚨 Report Emergency
-                    </button>
-                    <button className="btn btn-secondary" onClick={() => onNavigate('civic')}>
-                        🏗️ Report Issue
-                    </button>
-                    <button className="btn" style={{ background: 'var(--success-gradient)', color: 'white' }} onClick={() => onNavigate('blood')}>
-                        🩸 Donate Blood
-                    </button>
-                    <button className="btn" style={{ background: 'var(--warning-gradient)', color: 'white' }} onClick={() => onNavigate('foodbank')}>
-                        🍱 Share Food
-                    </button>
+            {/* Quick Actions - Hide for ASHA workers */}
+            {(user?.role !== 'ASHA Worker' && user?.roleId !== 'asha') && (
+                <div className="mt-8">
+                    <h3 style={{ fontSize: '1.5rem', marginBottom: '1.5rem' }}>Quick Actions</h3>
+                    <div className="grid grid-cols-4 gap-4">
+                        <button className="btn btn-primary" onClick={() => onNavigate('safety')}>
+                            🚨 Report Emergency
+                        </button>
+                        <button className="btn btn-secondary" onClick={() => onNavigate('civic')}>
+                            🏗️ Report Issue
+                        </button>
+                        <button className="btn" style={{ background: 'var(--success-gradient)', color: 'white' }} onClick={() => onNavigate('blood')}>
+                            🩸 Donate Blood
+                        </button>
+                        <button className="btn" style={{ background: 'var(--warning-gradient)', color: 'white' }} onClick={() => onNavigate('foodbank')}>
+                            🍱 Share Food
+                        </button>
+                    </div>
                 </div>
-            </div>
+            )}
 
             {/* Recent Activity */}
             <div className="mt-8">

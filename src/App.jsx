@@ -15,6 +15,7 @@ import FoodBankModule from './components/modules/FoodBankModule';
 import WasteModule from './components/modules/WasteModule';
 import LostFoundModule from './components/modules/LostFoundModule';
 import CivicIssuesModule from './components/modules/CivicIssuesModule';
+import GeminiChatbot from './components/GeminiChatbot';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -97,6 +98,20 @@ function App() {
     document.documentElement.setAttribute('data-theme', newTheme);
   };
 
+  // Define which modules each role can access
+  const getAccessibleModules = () => {
+    const userRole = currentUser?.role || currentUser?.roleId || '';
+
+    // ASHA Worker only gets Health & ASHA
+    if (userRole === 'ASHA Worker' || userRole === 'asha') {
+      return ['dashboard', 'health'];
+    }
+
+    // All other roles get all modules
+    return ['dashboard', 'health', 'safety', 'road', 'blood', 'foodbank', 'waste', 'lostfound', 'civic'];
+  };
+
+
   const renderModule = () => {
     switch (currentModule) {
       case 'dashboard':
@@ -166,86 +181,104 @@ function App() {
         {/* Sidebar Navigation */}
         <aside className="sidebar">
           <nav className="sidebar-nav">
-            <a
-              href="#"
-              className={`sidebar-link ${currentModule === 'dashboard' ? 'active' : ''}`}
-              onClick={(e) => { e.preventDefault(); setCurrentModule('dashboard'); }}
-            >
-              <span>🏠</span>
-              <span>Dashboard</span>
-            </a>
+            {getAccessibleModules().includes('dashboard') && (
+              <a
+                href="#"
+                className={`sidebar-link ${currentModule === 'dashboard' ? 'active' : ''}`}
+                onClick={(e) => { e.preventDefault(); setCurrentModule('dashboard'); }}
+              >
+                <span>🏠</span>
+                <span>Dashboard</span>
+              </a>
+            )}
 
-            <a
-              href="#"
-              className={`sidebar-link ${currentModule === 'health' ? 'active' : ''}`}
-              onClick={(e) => { e.preventDefault(); setCurrentModule('health'); }}
-            >
-              <span>🩺</span>
-              <span>Health & ASHA</span>
-            </a>
+            {getAccessibleModules().includes('health') && (
+              <a
+                href="#"
+                className={`sidebar-link ${currentModule === 'health' ? 'active' : ''}`}
+                onClick={(e) => { e.preventDefault(); setCurrentModule('health'); }}
+              >
+                <span>🩺</span>
+                <span>Health & ASHA</span>
+              </a>
+            )}
 
-            <a
-              href="#"
-              className={`sidebar-link ${currentModule === 'safety' ? 'active' : ''}`}
-              onClick={(e) => { e.preventDefault(); setCurrentModule('safety'); }}
-            >
-              <span>🚨</span>
-              <span>Safety & Emergency</span>
-            </a>
+            {getAccessibleModules().includes('safety') && (
+              <a
+                href="#"
+                className={`sidebar-link ${currentModule === 'safety' ? 'active' : ''}`}
+                onClick={(e) => { e.preventDefault(); setCurrentModule('safety'); }}
+              >
+                <span>🚨</span>
+                <span>Safety & Emergency</span>
+              </a>
+            )}
 
-            <a
-              href="#"
-              className={`sidebar-link ${currentModule === 'road' ? 'active' : ''}`}
-              onClick={(e) => { e.preventDefault(); setCurrentModule('road'); }}
-            >
-              <span>🚦</span>
-              <span>Road & Infrastructure</span>
-            </a>
+            {getAccessibleModules().includes('road') && (
+              <a
+                href="#"
+                className={`sidebar-link ${currentModule === 'road' ? 'active' : ''}`}
+                onClick={(e) => { e.preventDefault(); setCurrentModule('road'); }}
+              >
+                <span>🚦</span>
+                <span>Road & Infrastructure</span>
+              </a>
+            )}
 
-            <a
-              href="#"
-              className={`sidebar-link ${currentModule === 'blood' ? 'active' : ''}`}
-              onClick={(e) => { e.preventDefault(); setCurrentModule('blood'); }}
-            >
-              <span>🩸</span>
-              <span>Blood Donation</span>
-            </a>
+            {getAccessibleModules().includes('blood') && (
+              <a
+                href="#"
+                className={`sidebar-link ${currentModule === 'blood' ? 'active' : ''}`}
+                onClick={(e) => { e.preventDefault(); setCurrentModule('blood'); }}
+              >
+                <span>🩸</span>
+                <span>Blood Donation</span>
+              </a>
+            )}
 
-            <a
-              href="#"
-              className={`sidebar-link ${currentModule === 'foodbank' ? 'active' : ''}`}
-              onClick={(e) => { e.preventDefault(); setCurrentModule('foodbank'); }}
-            >
-              <span>🍱</span>
-              <span>Food Bank</span>
-            </a>
+            {getAccessibleModules().includes('foodbank') && (
+              <a
+                href="#"
+                className={`sidebar-link ${currentModule === 'foodbank' ? 'active' : ''}`}
+                onClick={(e) => { e.preventDefault(); setCurrentModule('foodbank'); }}
+              >
+                <span>🍱</span>
+                <span>Food Bank</span>
+              </a>
+            )}
 
-            <a
-              href="#"
-              className={`sidebar-link ${currentModule === 'waste' ? 'active' : ''}`}
-              onClick={(e) => { e.preventDefault(); setCurrentModule('waste'); }}
-            >
-              <span>♻️</span>
-              <span>Waste Management</span>
-            </a>
+            {getAccessibleModules().includes('waste') && (
+              <a
+                href="#"
+                className={`sidebar-link ${currentModule === 'waste' ? 'active' : ''}`}
+                onClick={(e) => { e.preventDefault(); setCurrentModule('waste'); }}
+              >
+                <span>♻️</span>
+                <span>Waste Management</span>
+              </a>
+            )}
 
-            <a
-              href="#"
-              className={`sidebar-link ${currentModule === 'lostfound' ? 'active' : ''}`}
-              onClick={(e) => { e.preventDefault(); setCurrentModule('lostfound'); }}
-            >
-              <span>🧳</span>
-              <span>Lost & Found</span>
-            </a>
+            {getAccessibleModules().includes('lostfound') && (
+              <a
+                href="#"
+                className={`sidebar-link ${currentModule === 'lostfound' ? 'active' : ''}`}
+                onClick={(e) => { e.preventDefault(); setCurrentModule('lostfound'); }}
+              >
+                <span>🧳</span>
+                <span>Lost & Found</span>
+              </a>
+            )}
 
-            <a
-              href="#"
-              className={`sidebar-link ${currentModule === 'civic' ? 'active' : ''}`}
-              onClick={(e) => { e.preventDefault(); setCurrentModule('civic'); }}
-            >
-              <span>🏗️</span>
-              <span>Civic Issues</span>
-            </a>
+            {getAccessibleModules().includes('civic') && (
+              <a
+                href="#"
+                className={`sidebar-link ${currentModule === 'civic' ? 'active' : ''}`}
+                onClick={(e) => { e.preventDefault(); setCurrentModule('civic'); }}
+              >
+                <span>🏗️</span>
+                <span>Civic Issues</span>
+              </a>
+            )}
           </nav>
         </aside>
 
@@ -254,6 +287,9 @@ function App() {
           {renderModule()}
         </main>
       </div>
+
+      {/* Gemini AI Chatbot - Available on all pages */}
+      <GeminiChatbot user={currentUser} />
     </div>
   );
 }
